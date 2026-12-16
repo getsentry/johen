@@ -2,6 +2,7 @@ import dataclasses
 import enum
 import inspect
 import itertools
+import sys
 import types
 import typing
 from typing import Any, Iterator, get_type_hints
@@ -171,7 +172,7 @@ def generate_literals(context: "AnnotationProcessingContext") -> Iterator[Any] |
 
 
 def generate_dataclass_instances(context: AnnotationProcessingContext) -> Iterator[Any] | None:
-    if dataclasses.is_dataclass(context.source):
+    if isinstance(context.source, type) and dataclasses.is_dataclass(context.source):
         return (context.source(**d) for d in generate_dicts_for_dataclass_model(context))
     return None
 
@@ -318,7 +319,14 @@ def generate_forward_refs(context: AnnotationProcessingContext) -> typing.Iterat
             raise GenerationError(f"Could not resolve forward ref {ref.__forward_arg__}")
 
         def generate_for_forward_ref():
-            t = ref._evaluate(context.globals, locals(), frozenset())
+            if sys.version_info >= (3, 14):
+                t = typing.evaluate_forward_ref(ref, globals=context.globals, type_params=())
+            else:
+                # Python 3.13 has no public forward reference evaluation. Remove this branch
+                # when the minimum supported Python is 3.14.
+                t = ref._evaluate(
+                    context.globals, None, type_params=(), recursive_guard=frozenset()
+                )
             for i in context.step(t, ref.__forward_arg__, recursive=True):
                 yield i
 
