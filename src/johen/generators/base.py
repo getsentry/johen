@@ -171,7 +171,7 @@ def generate_literals(context: "AnnotationProcessingContext") -> Iterator[Any] |
 
 
 def generate_dataclass_instances(context: AnnotationProcessingContext) -> Iterator[Any] | None:
-    if dataclasses.is_dataclass(context.source):
+    if isinstance(context.source, type) and dataclasses.is_dataclass(context.source):
         return (context.source(**d) for d in generate_dicts_for_dataclass_model(context))
     return None
 
@@ -318,7 +318,7 @@ def generate_forward_refs(context: AnnotationProcessingContext) -> typing.Iterat
             raise GenerationError(f"Could not resolve forward ref {ref.__forward_arg__}")
 
         def generate_for_forward_ref():
-            t = ref._evaluate(context.globals, locals(), frozenset())
+            t = typing.evaluate_forward_ref(ref, globals=context.globals)
             for i in context.step(t, ref.__forward_arg__, recursive=True):
                 yield i
 
