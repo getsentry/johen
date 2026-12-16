@@ -4,14 +4,12 @@ import typing
 from typing import Any, Iterator
 
 from johen.exc import GenerationError
-from johen.random import gen
 
 _A = typing.TypeVar("_A")
 
 
 class AnnotationMatcher(typing.Protocol):
-    def __call__(self, context: "AnnotationProcessingContext") -> Iterator[Any] | None:
-        ...
+    def __call__(self, context: "AnnotationProcessingContext") -> Iterator[Any] | None: ...
 
 
 @dataclasses.dataclass
@@ -33,7 +31,7 @@ class AnnotationProcessingContext:
         return False
 
     def wrap_with_debug_context(self, iterator: Iterator[_A]) -> Iterator[_A]:
-        def wrapper():
+        def wrapper() -> Iterator[_A]:
             try:
                 for i in iterator:
                     yield i
@@ -59,8 +57,8 @@ class AnnotationProcessingContext:
         source: Any,
         step: str | None = None,
         args: tuple[Any, ...] | None = None,
-        recursive=False,
-    ) -> Iterator:
+        recursive: bool = False,
+    ) -> Iterator[Any]:
         next_context = AnnotationProcessingContext.from_source(source)
         if args is not None:
             next_context.origin = source
@@ -85,7 +83,7 @@ class AnnotationProcessingContext:
 
     def generate(
         self,
-    ) -> typing.Iterator:
+    ) -> typing.Iterator[Any]:
         for matcher in self.matchers:
             result = matcher(self)
             if result is not None:

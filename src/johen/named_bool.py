@@ -1,5 +1,5 @@
 import dataclasses
-from typing import Any
+from typing import overload
 
 
 @dataclasses.dataclass
@@ -13,12 +13,24 @@ class NamedBool:
     def __str__(self):
         return self.message
 
-    def __and__(self, other: Any) -> Any:
+    @overload
+    def __and__(self, other: "NamedBool") -> "NamedBool": ...
+
+    @overload
+    def __and__[T](self, other: T) -> bool | T: ...
+
+    def __and__[T](self, other: "NamedBool | T") -> "NamedBool | bool | T":
         if not isinstance(other, NamedBool):
             return bool(self) and other
         return NamedBool(f"{self} and {other.message}", self.result and other.result)
 
-    def __or__(self, other: Any) -> Any:
+    @overload
+    def __or__(self, other: "NamedBool") -> "NamedBool": ...
+
+    @overload
+    def __or__[T](self, other: T) -> bool | T: ...
+
+    def __or__[T](self, other: "NamedBool | T") -> "NamedBool | bool | T":
         if not isinstance(other, NamedBool):
             return bool(self) or other
         return NamedBool(f"{self} or {other.message}", self.result or other.result)

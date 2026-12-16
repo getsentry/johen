@@ -1,9 +1,10 @@
 import dataclasses
 import functools
 import inspect
+import types
 import typing
 from collections import defaultdict
-from typing import Any
+from typing import Any, Unpack
 
 import pytest
 
@@ -14,12 +15,14 @@ from johen.generators.base import generate_dicts_for_annotations
 from johen.globals import global_config
 from johen.random import gen
 
-_C = typing.TypeVar("_C", bound=typing.Callable)
 
-try:
-    from typing_extensions import Unpack
-except ImportError:
-    from typing import Unpack
+class _TestFunction(typing.Protocol):
+    __name__: str
+
+    def __call__(self, *args: Any, **kwargs: Any) -> object: ...
+
+
+_C = typing.TypeVar("_C", bound=_TestFunction)
 
 
 @dataclasses.dataclass
@@ -64,7 +67,7 @@ class _parametrize:
         assert count > 0, "count must be greater than 0"
 
         @functools.cache
-        def get_call_args() -> typing.Iterator[dict]:
+        def get_call_args() -> typing.Iterator[dict[str, Any]]:
             final_config: ParametrizeConfig = functools.reduce(
                 updated_config, [global_config, *configs[1:]]
             )
@@ -155,7 +158,7 @@ class Sometimes:
 
 
 @pytest.hookimpl(hookwrapper=True)
-def pytest_runtest_setup(item: pytest.Item):
+def pytest_runtest_setup(item: pytest.Item) -> typing.Generator[None]:
     if not isinstance(item, pytest.Function):
         yield
         return
@@ -167,12 +170,13 @@ def pytest_runtest_setup(item: pytest.Item):
         yield
         return
 
-    injected: list[str] = mark.args[1]
+    injected = mark.args[1]
 
     if hasattr(item, "callspec"):
         for k in injected:
-            # apply the thunk.
-            item.callspec.params[k] = item.callspec.params[k]()  # type: ignore
+            thunk = item.callspec.params[k]
+            assert isinstance(thunk, types.FunctionType)
+            item.callspec.params[k] = thunk()
     else:
         raise GenerationError(
             f"Test {item.name!r} does not support parametrization, you will need to invoke `generate` directly."
@@ -189,7 +193,7 @@ _last_item = -1
 
 
 @pytest.fixture(autouse=True)
-def check_sometimes_misses(request: pytest.FixtureRequest):
+def check_sometimes_misses(request: pytest.FixtureRequest) -> typing.Generator[None]:
     global _last_item, _runs_remaining
 
     node = request.node

@@ -1,5 +1,5 @@
 import contextlib
-from typing import Any, Callable, Iterator, Literal, Type, TypeVar, cast, overload
+from typing import Any, Callable, Generator, Iterator, Literal, Type, TypeVar, cast, overload
 
 from johen.config import ParametrizeConfig, compile_matchers, get_base_config
 from johen.generators.annotations import AnnotationMatcher, AnnotationProcessingContext
@@ -18,8 +18,7 @@ def generate(
     seed: int | None = None,
     count: int | None = None,
     globals: dict[str, Any] | None = None,
-) -> Iterator[_A]:
-    ...
+) -> Iterator[_A]: ...
 
 
 @overload
@@ -30,8 +29,7 @@ def generate(
     seed: int | None = None,
     count: int | None = None,
     globals: dict[str, Any] | None = None,
-) -> Iterator[_A]:
-    ...
+) -> Iterator[_A]: ...
 
 
 @overload
@@ -42,8 +40,7 @@ def generate(
     seed: int | None = None,
     count: int | None = None,
     globals: dict[str, Any] | None = None,
-) -> Iterator:
-    ...
+) -> Iterator[Any]: ...
 
 
 def generate(
@@ -53,7 +50,7 @@ def generate(
     seed: int | None = None,
     count: int | None = None,
     globals: dict[str, Any] | None = None,
-) -> Iterator:
+) -> Iterator[Any]:
     context = AnnotationProcessingContext.from_source(obj)
 
     if generate_defaults is not None:
@@ -84,12 +81,12 @@ def generate(
 
 
 @contextlib.contextmanager
-def replace_global_config(new_config: ParametrizeConfig):
+def replace_global_config(new_config: ParametrizeConfig) -> Generator[None]:
     orig = global_config.copy()
-    cast(dict, global_config).clear()
+    cast(dict[str, object], global_config).clear()
     global_config.update(new_config)
     try:
         yield
     finally:
-        cast(dict, global_config).clear()
+        cast(dict[str, object], global_config).clear()
         global_config.update(orig)

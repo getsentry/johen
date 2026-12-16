@@ -1,7 +1,6 @@
 import dataclasses
 import enum
 import random
-import sys
 import typing
 from random import Random
 
@@ -77,11 +76,15 @@ def test_generate_dicts_for_dataclass_model(
     d = dataclasses.make_dataclass(
         "test",
         [
-            (k, annotation, _default)
-            if k in defaults_with_no_factory
-            else (k, annotation, dataclasses.field(default_factory=lambda: _default))
-            if k in defaults_with_factory
-            else (k, annotation)
+            (
+                (k, annotation, _default)
+                if k in defaults_with_no_factory
+                else (
+                    (k, annotation, dataclasses.field(default_factory=lambda: _default))
+                    if k in defaults_with_factory
+                    else (k, annotation)
+                )
+            )
             for k, annotation in annotations.items()
         ],
     )
@@ -108,7 +111,7 @@ def test_generate_dicts(
         assert all(isinstance(k, str) for k in val.keys())
         assert all(isinstance(v, int) for v in val.values())
 
-    class mycustomdict(dict):
+    class mycustomdict(dict[str, int]):
         pass
 
     with pytest.raises(GenerationError):
@@ -118,14 +121,16 @@ def test_generate_dicts(
 @parametrize(seed=5, count=30)
 def test_generate_results_from_call_arg_spec_analysis(arg_spec: FullArgSpec, r: Random) -> None:
     arg_spec = FullArgSpec(
-        kwonlydefaults={
-            k: i
-            for k, i in zip(
-                random.sample(arg_spec.kwonlyargs, r.randint(0, len(arg_spec.kwonlyargs))), ints
-            )
-        }
-        if arg_spec.kwonlydefaults is not None
-        else None,
+        kwonlydefaults=(
+            {
+                k: i
+                for k, i in zip(
+                    random.sample(arg_spec.kwonlyargs, r.randint(0, len(arg_spec.kwonlyargs))), ints
+                )
+            }
+            if arg_spec.kwonlydefaults is not None
+            else None
+        ),
         defaults=arg_spec.defaults[: len(arg_spec.args)] if arg_spec.defaults is not None else None,
         **{k: v for k, v in arg_spec._asdict().items() if k not in ("kwonlydefaults", "defaults")},
     )
@@ -195,7 +200,7 @@ def test_generate_results_from_call_arg_spec_analysis(arg_spec: FullArgSpec, r: 
         if part
     )
 
-    resulting_globals: dict = {}
+    resulting_globals: dict[str, typing.Any] = {}
     exec(
         f"""
 def my_test_func(
@@ -262,6 +267,14 @@ def test_generate_literals(a: typing.Literal["a"]):
 
 
 @parametrize
+def test_generate_annotated_without_examples(
+    value: typing.Annotated[int, "metadata"], values: list[typing.Annotated[str, "metadata"]]
+):
+    assert isinstance(value, int)
+    assert all(isinstance(v, str) for v in values)
+
+
+@parametrize
 def test_dicts_from_typeddicts(
     annotations: typing.Mapping[SimpleSymbol, typing.Annotated[typing.Any, Examples((int, str))]],
     r: Random,
@@ -273,38 +286,21 @@ def test_dicts_from_typeddicts(
     use_typing_extensions = r.random() < 0.5
     assert sometimes(use_typing_extensions)
 
-    if use_typing_extensions:
-        d = typing_extensions.TypedDict(
-            "test",
-            {
-                k: (
-                    annotation
-                    if k not in not_required
-                    else typing_extensions.NotRequired[annotation]
-                )
-                for k, annotation in annotations.items()
-            },
-        )
-    else:
-        d = typing.TypedDict(
-            "test",
-            {
-                k: (
-                    annotation
-                    if k not in not_required
-                    else typing_extensions.NotRequired[annotation]
-                )
-                for k, annotation in annotations.items()
-            },
-        )
+    fields = {
+        k: annotation if k not in not_required else typing_extensions.NotRequired[annotation]
+        for k, annotation in annotations.items()
+    }
+    typed_dict = typing_extensions.TypedDict if use_typing_extensions else typing.TypedDict
+    # The keys are generated at runtime, so no checker can know them.
+    d = typed_dict("d", fields)  # ty: ignore[invalid-argument-type]
 
     assert sometimes(use_typing_extensions)
     for instance in generate(d, count=10, generate_defaults="holes", seed=100):
         assert isinstance(instance, dict)
-        for k, annotation in annotations.items():
+        for k in annotations:
             assert sometimes(k not in instance)
-            if k in instance:
-                assert isinstance(instance[k], annotation)
+        for k, value in instance.items():
+            assert isinstance(value, annotations[k])
 
 
 @parametrize
@@ -332,7 +328,9 @@ def test_generate_tuples(r: Random):
         context.args += (float, ...)
 
     for _ in range(10):
-        v = next(generate_tuples(context))  # type: ignore
+        tuples = generate_tuples(context)
+        assert tuples is not None
+        v = next(tuples)
         assert isinstance(v, tuple)
         assert sometimes(not v)
         assert all(isinstance(i, int) for i in v[:num_ints])
