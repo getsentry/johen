@@ -262,6 +262,14 @@ def test_generate_literals(a: typing.Literal["a"]):
 
 
 @parametrize
+def test_generate_annotated_without_examples(
+    value: typing.Annotated[int, "metadata"], values: list[typing.Annotated[str, "metadata"]]
+):
+    assert isinstance(value, int)
+    assert all(isinstance(v, str) for v in values)
+
+
+@parametrize
 def test_dicts_from_typeddicts(
     annotations: typing.Mapping[SimpleSymbol, typing.Annotated[typing.Any, Examples((int, str))]],
     r: Random,

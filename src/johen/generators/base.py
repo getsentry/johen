@@ -289,7 +289,7 @@ def generate_unexpected_annotation(
 def generate_annotated(context: AnnotationProcessingContext) -> typing.Iterator[Any] | None:
     if context.origin is typing.Annotated:
         annotated_inner = [*context.args, Any][0]
-        examples = (v for ex in context.args[1:] if isinstance(ex, Examples) for v in ex)
+        examples = [v for ex in context.args[1:] if isinstance(ex, Examples) for v in ex]
         if examples:
             return gen.one_of(*examples)
 
