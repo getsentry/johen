@@ -2,7 +2,6 @@ import dataclasses
 import enum
 import inspect
 import itertools
-import sys
 import types
 import typing
 from typing import Any, Iterator, get_type_hints
@@ -319,14 +318,7 @@ def generate_forward_refs(context: AnnotationProcessingContext) -> typing.Iterat
             raise GenerationError(f"Could not resolve forward ref {ref.__forward_arg__}")
 
         def generate_for_forward_ref():
-            if sys.version_info >= (3, 14):
-                t = typing.evaluate_forward_ref(ref, globals=context.globals, type_params=())
-            else:
-                # Python 3.13 has no public forward reference evaluation. Remove this branch
-                # when the minimum supported Python is 3.14.
-                t = ref._evaluate(
-                    context.globals, None, type_params=(), recursive_guard=frozenset()
-                )
+            t = typing.evaluate_forward_ref(ref, globals=context.globals)
             for i in context.step(t, ref.__forward_arg__, recursive=True):
                 yield i
 

@@ -6,7 +6,7 @@ setup(
     package_dir={"": "src"},
     package_data={"johen": ["py.typed"]},
     packages=find_packages(where="src"),
-    python_requires=">=3.13",
+    python_requires=">=3.14",
     install_requires=[],
     setup_requires=[],
     classifiers=[
@@ -14,7 +14,6 @@ setup(
         "Framework :: Pytest",
         "Topic :: Software Development :: Testing",
         "Operating System :: OS Independent",
-        "Programming Language :: Python :: 3.13",
         "Programming Language :: Python :: 3.14",
         "Topic :: Software Development",
     ],
