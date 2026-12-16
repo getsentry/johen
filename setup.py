@@ -1,8 +1,10 @@
+from pathlib import Path
+
 from setuptools import find_packages, setup
 
 setup(
     name="johen",
-    version=open("version").read().strip(),
+    version=Path("version").read_text().strip(),
     package_dir={"": "src"},
     package_data={"johen": ["py.typed"]},
     packages=find_packages(where="src"),

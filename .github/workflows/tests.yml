@@ -1,6 +1,9 @@
 on:
   push:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Runs package test
@@ -12,6 +15,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4
         name: Set up Python ${{ matrix.python-version }}
         with:
@@ -24,9 +29,10 @@ jobs:
           python -m ensurepip --upgrade
           pip install wheel setuptools
           pip install -e .
-      - name: Run mypy
-        run: |
-          mypy
+      - name: Run ty
+        run: ty check
+      - name: Run ruff
+        run: ruff check
       - name: Run pytest
         run: |
           pytest

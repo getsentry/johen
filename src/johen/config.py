@@ -2,7 +2,7 @@ import datetime
 import random
 import uuid
 import zlib
-from typing import Any, Iterable, Iterator, Literal, Type
+from typing import Any, Iterable, Iterator, Literal, TypedDict
 
 from johen.generators import base, specialized
 from johen.generators.annotations import AnnotationMatcher
@@ -15,11 +15,6 @@ __all__ = [
     "compile_matchers",
     "pick_seed_from_name",
 ]
-
-try:
-    from typing_extensions import TypedDict
-except ImportError:
-    from typing import TypedDict
 
 
 class ParametrizeConfig(TypedDict, total=False):
@@ -39,7 +34,7 @@ class ParametrizeConfig(TypedDict, total=False):
     # framework, such as fixtures or mocks.
     arg_set: Iterable[str] | None
     # Overrides for named parameters, a shorthand for using Annotated[x, Examples(iterator)]
-    overrides: dict[str, Iterable]
+    overrides: dict[str, Iterable[object]]
 
     # The maximum calls to `gen.__next__` allowed before yielding a value.  Note that thanks to the halting
     # problem, there is no perfect answer here -- it's at the intersection of every way *you* use generators.
@@ -47,7 +42,7 @@ class ParametrizeConfig(TypedDict, total=False):
     # Increasing this can hide bugs and performance issues.  Decreasing this can lead to fragile generation and
     # unexpected failures.
     max_iterations: int
-    type_matchers: dict[Any, Iterator]
+    type_matchers: dict[object, Iterator[object]]
     matchers: list[AnnotationMatcher]
     globals: dict[str, Any]
 

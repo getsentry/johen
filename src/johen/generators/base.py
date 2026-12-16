@@ -32,7 +32,7 @@ __all__ = [
 
 
 def generate_dicts_for_annotations(
-    annotations: typing.Mapping[str, int],
+    annotations: typing.Mapping[str, object],
     context: "AnnotationProcessingContext",
     optional_keys: list[str],
 ) -> Iterator[dict[str, Any]]:
@@ -149,11 +149,10 @@ def generate_call_args_for_argspec(
         else:
             varkw_generator = context.step((*args, Any)[0], source.varkw)
 
-        if varkw_generator:
-            kwargs_generator = (
-                dict(**args, **{k: v for k, v in kwargs.items() if k not in args})
-                for args, kwargs in zip(kwargs_generator, varkw_generator)
-            )
+        kwargs_generator = (
+            dict(**args, **{k: v for k, v in kwargs.items() if k not in args})
+            for args, kwargs in zip(kwargs_generator, varkw_generator)
+        )
 
     return zip(arg_generator, kwargs_generator)
 
@@ -222,7 +221,7 @@ def generate_results_from_call(context: AnnotationProcessingContext) -> Iterator
 
 def generate_named_tuples(context: AnnotationProcessingContext) -> Iterator[Any] | None:
     if context.concretely_implements(tuple) and hasattr(context.source, "_field_defaults"):
-        keys: tuple[str, ...] = context.source._fields  # noqa
+        keys = context.source._fields
         defaults: dict[str, Any] = context.source._field_defaults
         hints = get_type_hints(context.source, include_extras=True)
         dicts = generate_dicts_for_annotations(
@@ -242,7 +241,7 @@ def generate_tuples(context: AnnotationProcessingContext) -> Iterator[Any] | Non
         if generators:
             specified_generator = zip(*generators)
         else:
-            specified_generator = itertools.repeat(())  # type: ignore
+            specified_generator = itertools.repeat(())
 
         if has_ellipsis:
             extension_type = [Any, *specified_parts][-1]
@@ -258,7 +257,7 @@ def generate_tuples(context: AnnotationProcessingContext) -> Iterator[Any] | Non
 
 def generate_unions(context: AnnotationProcessingContext) -> Iterator[Any] | None:
     if context.origin in (typing.Union, types.UnionType) and context.args:
-        return gen.one_of(*(context.step(arg, f"|") for arg in context.args))
+        return gen.one_of(*(context.step(arg, "|") for arg in context.args))
     return None
 
 
@@ -297,13 +296,13 @@ def generate_annotated(context: AnnotationProcessingContext) -> typing.Iterator[
     return None
 
 
-def _dataclass_has_default(field: dataclasses.Field) -> bool:
+def _dataclass_has_default(field: dataclasses.Field[object]) -> bool:
     return (
         field.default is not dataclasses.MISSING or field.default_factory is not dataclasses.MISSING
     )
 
 
-def generate_forward_refs(context: AnnotationProcessingContext) -> typing.Iterator | None:
+def generate_forward_refs(context: AnnotationProcessingContext) -> typing.Iterator[Any] | None:
     match = isinstance(context.source, typing.ForwardRef)
     if not match:
         try:
@@ -317,7 +316,7 @@ def generate_forward_refs(context: AnnotationProcessingContext) -> typing.Iterat
         if ref.__forward_arg__ not in context.globals:
             raise GenerationError(f"Could not resolve forward ref {ref.__forward_arg__}")
 
-        def generate_for_forward_ref():
+        def generate_for_forward_ref() -> Iterator[Any]:
             t = typing.evaluate_forward_ref(ref, globals=context.globals)
             for i in context.step(t, ref.__forward_arg__, recursive=True):
                 yield i

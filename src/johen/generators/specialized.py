@@ -5,13 +5,7 @@ import math
 import string
 import struct
 import uuid
-
-try:
-    from typing_extensions import TypeAlias
-except ImportError:
-    from typing import TypeAlias
-
-from typing import Annotated, Dict, List, Union
+from typing import Annotated, Dict, List, TypeAlias, Union
 
 from johen.examples import Examples
 from johen.random import gen

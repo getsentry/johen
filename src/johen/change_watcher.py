@@ -1,4 +1,5 @@
 import dataclasses
+import types
 import typing
 from typing import Any
 
@@ -21,7 +22,12 @@ class change_watcher:
         self.stack.append(ChangeResult(orig=self.cb()))
         return self.stack[-1]
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: types.TracebackType | None,
+    ) -> None:
         if exc_type is not None:
             return None
 
@@ -33,10 +39,10 @@ class ChangeResult:
     orig: Any = _unset
     result: Any = _unset
 
-    def from_value(self, value: Any):
+    def from_value(self, value: Any) -> NamedBool:
         return NamedBool(f"{self.orig!r} was {value!r}", self.orig == value) & self.as_named_bool()
 
-    def to_value(self, value: Any):
+    def to_value(self, value: Any) -> NamedBool:
         return self.as_named_bool() & NamedBool(f"resulted in {value!r}", self.result == value)
 
     def remains(self, value: Any) -> NamedBool:

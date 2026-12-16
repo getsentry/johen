@@ -38,7 +38,7 @@ class _RandomGenerator:
         Enforces deterministic seed resolution, and a max_iterations per top level yield.
         """
 
-        def wrapped():
+        def wrapped() -> Iterator[_A]:
             self.restart_at(seed)
             self.remaining_iterations = max_iterations
             for rv in iter:
