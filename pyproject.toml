@@ -2,15 +2,30 @@
 requires = ["setuptools>=64", "wheel"]
 build-backend = "setuptools.build_meta"
 
-[tool.black]
-# File filtering is taken care of in pre-commit.
-line-length = 100
-target-version = ['py314']
+[project]
+name = "johen"
+requires-python = ">=3.14"
+dynamic = ["version", "dependencies", "classifiers", "entry-points"]
 
-[tool.isort]
-profile = "black"
-line_length = 100
-lines_between_sections = 1
+[dependency-groups]
+dev = [
+    "pre-commit==3.5.0",
+    "pydantic==2.14.4",
+    "pytest==7.4.3",
+    "python-dateutil==2.8.2",
+    "pytz==2021.3",
+    "ruff==0.17.7",
+    "sphinx==7.2.6",
+    "sqlalchemy==2.0.59",
+    "twine==5.0.0",
+    "ty==1.4.0",
+    "types-python-dateutil==2.8.19.20240106",
+    "types-pytz==2023.3.1.1",
+    "types-setuptools==69.0.0.0",
+    "typing-extensions==4.16.0",
+    "tzdata==2023.3",
+    "urllib3==2.8.1",
+]
 
 [tool.ty.environment]
 python-version = "3.14"
@@ -39,13 +54,14 @@ output-format = "concise"
 
 [tool.ruff]
 target-version = "py314"
+line-length = 100
 preview = false
 fix = false
 unsafe-fixes = false
 
 [tool.ruff.lint]
 select = [
-    "F", "B", "BLE001", "PLE", "YTT",
+    "F", "I001", "B", "BLE001", "PLE", "YTT",
     "E722", "E902", "W605",
     "ANN001", "ANN002", "ANN003", "ANN201",
     "ASYNC100", "ASYNC105", "ASYNC2",

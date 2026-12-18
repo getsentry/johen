@@ -49,12 +49,12 @@ class ChangeResult:
         return -self.as_named_bool() & NamedBool(f"resulted in {value!r}", self.result == value)
 
     def as_named_bool(self) -> NamedBool:
-        assert (
-            self.orig is not _unset
-        ), "ChangeWatcher.__enter__ was not called, cannot compute result!"
-        assert (
-            self.result is not _unset
-        ), "ChangeWatcher.__exit__ was not called, cannot compute result!"
+        assert self.orig is not _unset, (
+            "ChangeWatcher.__enter__ was not called, cannot compute result!"
+        )
+        assert self.result is not _unset, (
+            "ChangeWatcher.__exit__ was not called, cannot compute result!"
+        )
 
         return NamedBool(f"{self.orig!r} changed to {self.result!r}", self.result != self.orig)
 
