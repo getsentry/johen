@@ -1,7 +1,5 @@
 minVersion: 0.34.1
 targets:
   - name: pypi
-  - name: sentry-pypi
-    internalPypiRepo: getsentry/pypi
 changelog: CHANGELOG.md
 changelogPolicy: auto
