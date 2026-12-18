@@ -24,7 +24,7 @@ dev = [
     "types-setuptools==69.0.0.0",
     "typing-extensions==4.16.0",
     "tzdata==2023.3",
-    "urllib3==2.6.3",
+    "urllib3==2.8.1",
 ]
 
 [tool.ty.environment]
