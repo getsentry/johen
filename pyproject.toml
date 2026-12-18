@@ -9,8 +9,6 @@ dynamic = ["version", "dependencies", "classifiers", "entry-points"]
 
 [dependency-groups]
 dev = [
-    "black==26.12.0",
-    "isort==5.12.0",
     "pre-commit==3.5.0",
     "pydantic==2.14.4",
     "pytest==7.4.3",
@@ -28,16 +26,6 @@ dev = [
     "tzdata==2023.3",
     "urllib3==2.6.3",
 ]
-
-[tool.black]
-# File filtering is taken care of in pre-commit.
-line-length = 100
-target-version = ['py314']
-
-[tool.isort]
-profile = "black"
-line_length = 100
-lines_between_sections = 1
 
 [tool.ty.environment]
 python-version = "3.14"
@@ -66,13 +54,14 @@ output-format = "concise"
 
 [tool.ruff]
 target-version = "py314"
+line-length = 100
 preview = false
 fix = false
 unsafe-fixes = false
 
 [tool.ruff.lint]
 select = [
-    "F", "B", "BLE001", "PLE", "YTT",
+    "F", "I001", "B", "BLE001", "PLE", "YTT",
     "E722", "E902", "W605",
     "ANN001", "ANN002", "ANN003", "ANN201",
     "ASYNC100", "ASYNC105", "ASYNC2",
