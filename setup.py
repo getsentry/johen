@@ -8,7 +8,6 @@ setup(
     package_dir={"": "src"},
     package_data={"johen": ["py.typed"]},
     packages=find_packages(where="src"),
-    python_requires=">=3.14",
     install_requires=[],
     setup_requires=[],
     classifiers=[

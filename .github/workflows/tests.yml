@@ -17,22 +17,15 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4
-        name: Set up Python ${{ matrix.python-version }}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        name: Set up uv with Python ${{ matrix.python-version }}
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install test requirements
-        run: |
-          pip install -r test-requirements.txt
-      - name: Install package
-        run: |
-          python -m ensurepip --upgrade
-          pip install wheel setuptools
-          pip install -e .
+      - name: Install dependencies
+        run: uv sync --locked
       - name: Run ty
-        run: ty check
+        run: uv run --locked ty check
       - name: Run ruff
-        run: ruff check
+        run: uv run --locked ruff check
       - name: Run pytest
-        run: |
-          pytest
+        run: uv run --locked pytest
